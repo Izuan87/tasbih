@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasbih digital</title>
+<meta name="description" content="Tasbih digital untuk zikir: tekan butang bulat besar untuk mengira, pilih zikir dengan teks Arab dan sebutan rumi, dan pilih sasaran 33, 99, 100 atau sendiri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ea,#0b1512);--card:light-dark(#ffffff,#13221d);--ink:light-dark(#132a23,#ecf1ec);--mute:light-dark(#566a62,#9bb1a7);--green:#0f4d3e;--green2:light-dark(#0f4d3e,#1d6b57);--gold:#c99a2e;--line:light-dark(#e2dccb,#24392f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--green);color:#f3ecd6;padding:18px 16px 70px;text-align:center}
+header h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:700}
+header p{margin:6px 0 0;color:#cfdcd3;font-size:15px}
+main{max-width:560px;margin:-56px auto 0;padding:0 16px 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.ar{font-family:Amiri,serif;font-size:clamp(30px,8vw,42px);line-height:1.5;text-align:center;direction:rtl;margin:0}
+.tr{text-align:center;font-weight:600;margin:2px 0 0}
+.mn{text-align:center;color:var(--mute);font-size:14px;margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chips button{font:600 14px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--green2);border-color:var(--green2);color:#fff}
+.tap-wrap{display:grid;place-items:center;margin:22px 0 8px}
+#tap{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;border:0;background:var(--green);color:#fff;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;user-select:none;box-shadow:0 10px 30px rgb(15 77 62/.35);transition:transform .08s}
+#tap:active{transform:scale(.97)}
+#tap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#tap circle{fill:none;stroke-width:7}
+.trk{stroke:rgb(255 255 255/.15)}
+#arc{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .2s}
+#count{font-size:clamp(64px,20vw,96px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#of{display:block;font-size:16px;color:#cfdcd3;margin-top:6px;font-weight:400}
+#tap.done{animation:glow 1.2s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgb(201 154 46/.9)}100%{box-shadow:0 0 0 40px rgb(201 154 46/0)}}
+#msg{text-align:center;min-height:26px;color:var(--gold);font-weight:700}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.warn{color:#b3261e}
+.stats{display:flex;justify-content:space-around;text-align:center;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.stats b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mute);font-size:13px}
+h2{font-size:15px;margin:18px 0 4px;text-align:center;color:var(--mute);font-weight:600}
+#custom{display:none;justify-content:center;gap:8px;margin-top:10px}
+#custom input{font:16px Figtree,sans-serif;width:110px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#confirm{display:none;text-align:center;margin-top:10px;padding:12px;border-radius:12px;background:light-dark(#fbf1ef,#2a1715)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){#tap,#arc{transition:none}#tap.done{animation:none;outline:6px solid var(--gold)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Tasbih digital</h1>
+<p>Tekan bulatan untuk mengira zikir</p>
+</header>
+<main>
+<section class="card">
+<p class="ar" id="ar"></p>
+<p class="tr" id="tr"></p>
+<p class="mn" id="mn"></p>
+
+<div class="tap-wrap">
+<button id="tap" aria-label="Tambah satu kiraan">
+<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle id="arc" cx="50" cy="50" r="46"/></svg>
+<span><span id="count">0</span><span id="of"></span></span>
+</button>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div class="row">
+<button class="btn" id="undo">− Tolak 1</button>
+<button class="btn warn" id="reset">Set semula</button>
+</div>
+<div id="confirm">
+<p style="margin:0 0 8px">Set semula kiraan zikir ini kepada 0?</p>
+<div class="row"><button class="btn warn" id="yes">Ya, set semula</button><button class="btn" id="no">Batal</button></div>
+</div>
+
+<div class="stats">
+<div><b id="rounds">0</b><span>Pusingan selesai</span></div>
+<div><b id="total">0</b><span>Jumlah hari ini</span></div>
+</div>
+
+<h2>Sasaran</h2>
+<div class="chips" id="targets"></div>
+<div id="custom"><input id="cval" type="number" inputmode="numeric" min="1" max="100000" placeholder="cth. 500" aria-label="Sasaran sendiri"><button class="btn" id="cset">Guna</button></div>
+
+<h2>Pilih zikir</h2>
+<div class="chips" id="zikirs"></div>
+</section>
+<footer>Kiraan disimpan dalam pelayar peranti ini sahaja. Kekunci ruang atau Enter juga boleh mengira.</footer>
+</main>
+<script>
+{
+const Z=[
+{ar:'سُبْحَانَ اللّٰهِ',tr:'Subhanallah',mn:'Maha Suci Allah'},
+{ar:'اَلْحَمْدُ لِلّٰهِ',tr:'Alhamdulillah',mn:'Segala puji bagi Allah'},
+{ar:'اَللّٰهُ أَكْبَرُ',tr:'Allahu Akbar',mn:'Allah Maha Besar'},
+{ar:'لَا إِلٰهَ إِلَّا اللّٰهُ',tr:'La ilaha illallah',mn:'Tiada Tuhan melainkan Allah'},
+{ar:'أَسْتَغْفِرُ اللّٰهَ',tr:'Astaghfirullah',mn:'Aku memohon ampun kepada Allah'},
+{ar:'اَللّٰهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ',tr:'Allahumma solli ‘ala Sayyidina Muhammad',mn:'Ya Allah, limpahkan selawat ke atas junjungan kami Nabi Muhammad'}
+];
+const T=[33,99,100,0];
+const KEY='tasbih-surau-v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let s={z:0,target:33,counts:[0,0,0,0,0,0],rounds:[0,0,0,0,0,0],day:today(),total:0,customOn:false};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.counts))s=Object.assign(s,v)}catch(e){}
+const okN=v=>Number.isInteger(v)&&v>=0;
+const fixA=a=>Z.map((_,i)=>Array.isArray(a)&&okN(a[i])?a[i]:0);
+s.counts=fixA(s.counts);s.rounds=fixA(s.rounds);
+if(!(okN(s.z)&&s.z<Z.length))s.z=0;
+if(!(Number.isInteger(s.target)&&s.target>=1&&s.target<=100000))s.target=33;
+s.customOn=s.customOn===true&&!T.includes(s.target);
+if(!okN(s.total))s.total=0;
+if(s.day!==today()){s.day=today();s.total=0}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const $=id=>document.getElementById(id);
+const C=2*Math.PI*46;$('arc').style.strokeDasharray=C;
+function render(){
+const z=Z[s.z],n=s.counts[s.z];
+$('ar').textContent=z.ar;$('tr').textContent=z.tr;$('mn').textContent=z.mn;
+$('count').textContent=n;
+$('of').textContent=s.target?'daripada '+s.target:'';
+const p=s.target?(n%s.target||(n?s.target:0))/s.target:0;
+$('arc').style.strokeDashoffset=C*(1-p);
+$('rounds').textContent=s.rounds[s.z];$('total').textContent=s.total;
+$('targets').innerHTML=T.map(t=>`<button data-t="${t}" aria-pressed="${t===0?s.customOn:(!s.customOn&&s.target===t)}">${t||'Sendiri'+(s.customOn?' ('+s.target+')':'')}</button>`).join('');
+$('zikirs').innerHTML=Z.map((x,i)=>`<button data-z="${i}" aria-pressed="${i===s.z}">${x.tr.split(' ').slice(0,2).join(' ')}</button>`).join('');
+}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function count(){
+s.counts[s.z]++;s.total++;
+const n=s.counts[s.z];$('msg').textContent='';
+if(s.target&&n%s.target===0){
+s.rounds[s.z]++;buzz([200,80,200]);
+const t=$('tap');t.classList.remove('done');void t.offsetWidth;t.classList.add('done');
+$('msg').textContent='Sasaran '+s.target+' dicapai. Alhamdulillah.';
+}else buzz(15);
+save();render();
+}
+$('tap').addEventListener('click',count);
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!['BUTTON','INPUT'].includes(document.activeElement.tagName)){e.preventDefault();count()}});
+$('undo').addEventListener('click',()=>{const n=s.counts[s.z];if(!n)return;if(s.target&&n%s.target===0&&s.rounds[s.z])s.rounds[s.z]--;s.counts[s.z]--;if(s.total)s.total--;$('msg').textContent='';save();render()});
+$('reset').addEventListener('click',()=>{$('confirm').style.display='block'});
+$('no').addEventListener('click',()=>{$('confirm').style.display='none'});
+$('yes').addEventListener('click',()=>{s.counts[s.z]=0;s.rounds[s.z]=0;$('confirm').style.display='none';$('msg').textContent='Kiraan telah diset semula.';save();render()});
+$('targets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=+b.dataset.t;
+if(t){s.target=t;s.customOn=false;$('custom').style.display='none'}else{$('custom').style.display='flex';$('cval').value=s.customOn?s.target:'';$('cval').focus()}
+save();render()});
+$('cset').addEventListener('click',()=>{const v=Math.floor(+$('cval').value);if(v>0&&v<=100000){s.target=v;s.customOn=true;$('custom').style.display='none';save();render()}else $('msg').textContent='Masukkan nombor 1 hingga 100000.'});
+$('cval').addEventListener('keydown',e=>{if(e.key==='Enter')$('cset').click()});
+$('zikirs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.z=+b.dataset.z;$('msg').textContent='';save();render()});
+render();
+}
+</script>
+</body>
+</html>
